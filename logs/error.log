@@ -22,3 +22,69 @@ TypeError: Cannot destructure property 'name' of 'req.body' as it is undefined.
     at processParams (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/router/index.js:582:12)
     at next (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/router/index.js:291:5)
     at Function.handle (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/router/index.js:186:3)
+2026-03-22	09:54:07	25a15d7c-8572-4c06-9b60-5906c1506f11	Cannot set headers after they are sent to the client
+Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client
+    at ServerResponse.setHeader (node:_http_outgoing:655:11)
+    at ServerResponse.header (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:686:10)
+    at ServerResponse.send (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:163:12)
+    at ServerResponse.json (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:252:15)
+    at loginUser (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/controllers/users-controller.ts:213:21)
+2026-03-22	10:18:23	c199da78-caa8-4a4f-8398-1185fcad84fb	Cannot set headers after they are sent to the client
+Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client
+    at ServerResponse.setHeader (node:_http_outgoing:655:11)
+    at ServerResponse.header (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:686:10)
+    at ServerResponse.send (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:163:12)
+    at ServerResponse.json (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:252:15)
+    at loginUser (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/controllers/users-controller.ts:174:21)
+2026-03-22	10:21:17	926e735b-eb74-4179-b2ff-7ad89bf094b8	Cannot set headers after they are sent to the client
+Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client
+    at ServerResponse.setHeader (node:_http_outgoing:655:11)
+    at ServerResponse.header (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:686:10)
+    at ServerResponse.send (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:163:12)
+    at ServerResponse.json (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:252:15)
+    at loginUser (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/controllers/users-controller.ts:174:21)
+2026-03-22	10:22:25	37063339-236b-4e89-8eaf-ff4d5c2a3868	Cannot set headers after they are sent to the client
+Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client
+    at ServerResponse.setHeader (node:_http_outgoing:655:11)
+    at ServerResponse.header (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:686:10)
+    at ServerResponse.send (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:163:12)
+    at ServerResponse.json (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:252:15)
+    at loginUser (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/controllers/users-controller.ts:174:21)
+2026-03-22	10:22:27	8e5f080c-9b40-4275-af47-18cb86eff14e	Cannot set headers after they are sent to the client
+Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client
+    at ServerResponse.setHeader (node:_http_outgoing:655:11)
+    at ServerResponse.header (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:686:10)
+    at ServerResponse.send (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:163:12)
+    at ServerResponse.json (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:252:15)
+    at loginUser (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/controllers/users-controller.ts:174:21)
+2026-03-22	10:22:28	6cb512df-adb5-4d92-8bd3-b236dfd0c318	Cannot set headers after they are sent to the client
+Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client
+    at ServerResponse.setHeader (node:_http_outgoing:655:11)
+    at ServerResponse.header (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:686:10)
+    at ServerResponse.send (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:163:12)
+    at ServerResponse.json (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/express/lib/response.js:252:15)
+    at loginUser (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/controllers/users-controller.ts:174:21)
+2026-03-22	10:24:52	f29f9064-82da-48d6-ad90-29a29d88f674	Unexpected end of JSON input
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at createStrictSyntaxError (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/body-parser/lib/types/json.js:109:10)
+    at parse (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/body-parser/lib/types/json.js:66:15)
+    at /Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/body-parser/lib/read.js:162:18
+    at AsyncResource.runInAsyncScope (node:async_hooks:206:9)
+    at invokeCallback (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/raw-body/index.js:238:16)
+    at done (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/raw-body/index.js:227:7)
+    at IncomingMessage.onEnd (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/raw-body/index.js:287:7)
+    at IncomingMessage.emit (node:events:524:28)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+2026-03-22	10:25:00	3df3efaa-839f-4935-8721-1a4eec8938ea	Unexpected end of JSON input
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at createStrictSyntaxError (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/body-parser/lib/types/json.js:109:10)
+    at parse (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/body-parser/lib/types/json.js:66:15)
+    at /Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/body-parser/lib/read.js:162:18
+    at AsyncResource.runInAsyncScope (node:async_hooks:206:9)
+    at invokeCallback (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/raw-body/index.js:238:16)
+    at done (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/raw-body/index.js:227:7)
+    at IncomingMessage.onEnd (/Users/amirhosseinkhademi/Job/Prototype/node/node-tut/node_modules/raw-body/index.js:287:7)
+    at IncomingMessage.emit (node:events:524:28)
+    at endReadableNT (node:internal/streams/readable:1698:12)

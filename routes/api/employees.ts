@@ -1,29 +1,22 @@
-import express, { Request, Response } from "express";
+import { Router } from "express";
+import {
+  getEmployees,
+  createEmployee,
+  updateEmployee,
+  deleteEmployee,
+  getEmployeeById,
+} from "../../controllers/employees-controller";
+import { verifyJwt } from "../../middleware/verify-jwt";
 
-import { __dirname } from "../../utils/file";
-import { employeesPageHandler } from "../../handlers/get";
-
-const employeesRouter = express.Router();
+const employeesRouter = Router();
 
 employeesRouter
   .route("/")
-  .get(employeesPageHandler)
-  .post((req: Request, res: Response) => {
-    console.log({ req: req.body });
-    res.json(req.body);
-  })
-  .put((req: Request, res: Response) => {
-    console.log(req.body);
-    res.status(200).json(req.body);
-  })
-  .delete((req: Request, res: Response) => {
-    console.log(req.body);
-    res.status(200).json(req.body);
-  });
+  .get(getEmployees)
+  .post(createEmployee)
+  .put(updateEmployee)
+  .delete(deleteEmployee);
 
-employeesRouter.route("/:id").get((req: Request, res: Response) => {
-  console.log(req.params);
-  res.status(200).json(req.params);
-});
+employeesRouter.route("/:id").get(getEmployeeById);
 
 export { employeesRouter };
