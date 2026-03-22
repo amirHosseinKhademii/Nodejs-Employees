@@ -6,16 +6,15 @@ import {
   deleteEmployee,
   getEmployeeById,
 } from "../../controllers/employees-controller";
-import { verifyJwt } from "../../middleware/verify-jwt";
-
+import { verifyRoles } from "../../middleware/verify-roles";
 const employeesRouter = Router();
 
 employeesRouter
   .route("/")
-  .get(getEmployees)
-  .post(createEmployee)
-  .put(updateEmployee)
-  .delete(deleteEmployee);
+  .get(verifyRoles("USER"), getEmployees)
+  .post(verifyRoles("USER"), createEmployee)
+  .put(verifyRoles("USER"), updateEmployee)
+  .delete(verifyRoles("USER"), deleteEmployee);
 
 employeesRouter.route("/:id").get(getEmployeeById);
 

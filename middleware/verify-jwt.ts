@@ -1,11 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { type Role } from "../config/roles";
 import { getJwtMetadata, isAccessTokenClaims } from "../utils/jwt";
 
 type AuthenticatedRequest = Request & {
   user?: {
     id: string;
     email: string;
+    roles: Role[];
   };
 };
 
@@ -14,7 +16,10 @@ export const verifyJwt = (
   res: Response,
   next: NextFunction,
 ): void => {
-  const authorizationHeader = req.get("authorization");
+  const rawAuthorizationHeader = req.headers.authorization;
+  const authorizationHeader = Array.isArray(rawAuthorizationHeader)
+    ? rawAuthorizationHeader[0]
+    : rawAuthorizationHeader;
   if (!authorizationHeader) {
     res.status(401).json({ message: "Unauthorized" });
     return;
@@ -51,6 +56,7 @@ export const verifyJwt = (
     authenticatedRequest.user = {
       id: decoded.sub,
       email: decoded.email,
+      roles: decoded.roles,
     };
 
     next();

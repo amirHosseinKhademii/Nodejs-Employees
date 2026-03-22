@@ -10,6 +10,7 @@ import {
   parseJwtExpiresInSeconds,
   type RefreshTokenPayload,
 } from "../utils/jwt";
+import { type Role } from "../config/roles";
 
 type RegisterUserBody = {
   name?: string;
@@ -69,6 +70,7 @@ export const registerUser = async (
       password: hashedPassword,
       createdAt: new Date(),
       updatedAt: new Date(),
+      roles: ["USER"],
     };
 
     users.push(newUser);
@@ -138,9 +140,13 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
+    const userRoles: Role[] = user.roles?.length ? user.roles : ["USER"];
+    user.roles = userRoles;
+
     const accessTokenPayload: AccessTokenPayload = {
       sub: user.id,
       email: user.email,
+      roles: userRoles,
       tokenType: "access",
     };
     const refreshTokenPayload: RefreshTokenPayload = {
@@ -168,7 +174,7 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "none",
       maxAge: parsedRefreshExpiresIn * 1000,
     });
 
@@ -176,6 +182,7 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
       tokenType: "Bearer",
       accessToken,
       accessTokenExpiresIn: accessJwtExpiresIn,
+      roles: userRoles,
     });
   } catch (error) {
     console.error("Failed to login user", error);
@@ -209,7 +216,7 @@ export const logoutUser = async (
     res.clearCookie("refreshToken", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "none",
     });
 
     res.status(204).send();

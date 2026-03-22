@@ -1,3 +1,5 @@
+import { type Role } from "../config/roles";
+
 export const users: User[] = [];
 
 export interface User {
@@ -8,4 +10,5 @@ export interface User {
   createdAt: Date;
   updatedAt: Date;
   refreshToken?: string;
+  roles?: Role[];
 }

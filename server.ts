@@ -9,10 +9,13 @@ import { employeesRouter } from "./routes/api/employees";
 import { usersRouter } from "./routes/api/users";
 import { verifyJwt } from "./middleware/verify-jwt";
 import cookieParser from "cookie-parser";
+import { credentials } from "./middleware/credentials";
 
 const app: express.Application = express();
 
 app.use([loggerMiddleware]);
+
+app.use(credentials);
 
 app.use(cors(corsOptions));
 

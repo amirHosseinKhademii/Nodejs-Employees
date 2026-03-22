@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { ROLES_LIST, type Role } from "../config/roles";
 
 export const JWT_DEFAULT_ISSUER = "node-tut-api";
 export const JWT_DEFAULT_AUDIENCE = "node-tut-client";
@@ -6,6 +7,7 @@ export const JWT_DEFAULT_AUDIENCE = "node-tut-client";
 export type AccessTokenClaims = jwt.JwtPayload & {
   sub: string;
   email: string;
+  roles: Role[];
   tokenType: "access";
 };
 
@@ -17,6 +19,7 @@ export type RefreshTokenClaims = jwt.JwtPayload & {
 export type AccessTokenPayload = {
   sub: string;
   email: string;
+  roles: Role[];
   tokenType: "access";
 };
 
@@ -69,9 +72,16 @@ export const isAccessTokenClaims = (
     return false;
   }
 
+  const allowedRoles = Object.keys(ROLES_LIST) as Role[];
+
   return (
     typeof payload.sub === "string" &&
     typeof payload.email === "string" &&
+    Array.isArray(payload.roles) &&
+    payload.roles.every(
+      (role): role is Role =>
+        typeof role === "string" && allowedRoles.includes(role as Role),
+    ) &&
     payload.tokenType === "access"
   );
 };

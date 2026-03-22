@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { randomUUID } from "node:crypto";
 import { users } from "../model/users";
+import { type Role } from "../config/roles";
 import {
   type AccessTokenPayload,
   getJwtMetadata,
@@ -64,9 +65,13 @@ export const refreshToken = async (
       return;
     }
 
+    const userRoles: Role[] = user.roles?.length ? user.roles : ["USER"];
+    user.roles = userRoles;
+
     const accessTokenPayload: AccessTokenPayload = {
       sub: user.id,
       email: user.email,
+      roles: userRoles,
       tokenType: "access",
     };
 
@@ -82,6 +87,7 @@ export const refreshToken = async (
       tokenType: "Bearer",
       accessToken,
       accessTokenExpiresIn: accessJwtExpiresIn,
+      roles: userRoles,
     });
   } catch {
     res.status(401).json({ message: "Unauthorized" });
