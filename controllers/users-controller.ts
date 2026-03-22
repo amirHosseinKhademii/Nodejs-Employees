@@ -1,15 +1,18 @@
 import { Request, Response } from "express";
-import { users, type User } from "../model/users";
-import { v4 as uuidv4 } from "uuid";
+import { UserModel } from "../model/User";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { randomUUID } from "node:crypto";
 import {
   type AccessTokenPayload,
-  getJwtMetadata,
-  parseJwtExpiresInSeconds,
   type RefreshTokenPayload,
 } from "../utils/jwt";
+import {
+  getJwtAuthConfig,
+  getRefreshCookieOptions,
+  isValidEmail,
+  sanitizeUserResponse,
+} from "../utils/auth";
 import { type Role } from "../config/roles";
 
 type RegisterUserBody = {
@@ -40,6 +43,11 @@ export const registerUser = async (
       return;
     }
 
+    if (!isValidEmail(normalizedEmail)) {
+      res.status(400).json({ message: "Invalid email format" });
+      return;
+    }
+
     if (rawPassword.length < 8) {
       res
         .status(400)
@@ -47,36 +55,31 @@ export const registerUser = async (
       return;
     }
 
-    if (users.some((user) => user.email.toLowerCase() === normalizedEmail)) {
+    const [existingUserByEmail, existingUserByName] = await Promise.all([
+      UserModel.findOne({ email: normalizedEmail }).lean(),
+      UserModel.findOne({ name: normalizedName }).lean(),
+    ]);
+    if (existingUserByEmail) {
       res.status(409).json({ message: "Email already exists" });
       return;
     }
 
-    if (
-      users.some(
-        (user) => user.name.toLowerCase() === normalizedName.toLowerCase(),
-      )
-    ) {
+    if (existingUserByName) {
       res.status(409).json({ message: "Name already exists" });
       return;
     }
-
     const hashedPassword = await bcrypt.hash(rawPassword, 10);
 
-    const newUser: User = {
-      id: uuidv4(),
+    const newUser = await UserModel.create({
       name: normalizedName,
       email: normalizedEmail,
       password: hashedPassword,
       createdAt: new Date(),
       updatedAt: new Date(),
       roles: ["USER"],
-    };
+    });
 
-    users.push(newUser);
-
-    const { password: _omittedPassword, ...userResponse } = newUser;
-    res.status(201).json(userResponse);
+    res.status(201).json(sanitizeUserResponse(newUser));
   } catch (error) {
     console.error("Failed to register user", error);
     res.status(500).json({ message: "Internal server error" });
@@ -99,36 +102,23 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    const accessJwtSecret = process.env.ACCESS_JWT_SECRET;
-    const refreshJwtSecret = process.env.REFRESH_JWT_SECRET;
-    const accessJwtExpiresIn = process.env.ACCESS_JWT_EXPIRES_IN;
-    const refreshJwtExpiresIn = process.env.REFRESH_JWT_EXPIRES_IN;
-    const { issuer: jwtIssuer, audience: jwtAudience } = getJwtMetadata();
-
-    if (
-      !accessJwtSecret ||
-      !refreshJwtSecret ||
-      !accessJwtExpiresIn ||
-      !refreshJwtExpiresIn
-    ) {
+    const jwtConfig = getJwtAuthConfig();
+    if (!jwtConfig) {
       console.error("JWT access/refresh configuration is not set");
       res.status(500).json({ message: "Internal server error" });
       return;
     }
+    const {
+      accessSecret: accessJwtSecret,
+      refreshSecret: refreshJwtSecret,
+      accessExpiresIn: accessJwtExpiresIn,
+      parsedAccessExpiresIn,
+      parsedRefreshExpiresIn,
+      issuer: jwtIssuer,
+      audience: jwtAudience,
+    } = jwtConfig;
 
-    const parsedAccessExpiresIn = parseJwtExpiresInSeconds(accessJwtExpiresIn);
-    const parsedRefreshExpiresIn =
-      parseJwtExpiresInSeconds(refreshJwtExpiresIn);
-
-    if (!parsedAccessExpiresIn || !parsedRefreshExpiresIn) {
-      console.error("JWT expiration configuration is invalid");
-      res.status(500).json({ message: "Internal server error" });
-      return;
-    }
-
-    const user = users.find(
-      (storedUser) => storedUser.email.toLowerCase() === normalizedEmail,
-    );
+    const user = await UserModel.findOne({ email: normalizedEmail });
     if (!user) {
       res.status(401).json({ message: "Invalid credentials" });
       return;
@@ -163,6 +153,8 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
     });
 
     user.refreshToken = refreshToken;
+    user.updatedAt = new Date();
+    await user.save();
 
     const accessToken = jwt.sign(accessTokenPayload, accessJwtSecret, {
       algorithm: "HS256",
@@ -171,12 +163,11 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
       expiresIn: parsedAccessExpiresIn,
     });
 
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "none",
-      maxAge: parsedRefreshExpiresIn * 1000,
-    });
+    res.cookie(
+      "refreshToken",
+      refreshToken,
+      getRefreshCookieOptions(parsedRefreshExpiresIn * 1000),
+    );
 
     res.status(200).json({
       tokenType: "Bearer",
@@ -200,23 +191,21 @@ export const logoutUser = async (
   try {
     const cookieRefreshToken =
       typeof req.cookies?.refreshToken === "string"
-        ? req.cookies.refreshToken
+        ? req.cookies.refreshToken.trim()
         : "";
 
     if (cookieRefreshToken) {
-      const user = users.find(
-        (storedUser) => storedUser.refreshToken === cookieRefreshToken,
-      );
-
+      const user = await UserModel.findOne({
+        refreshToken: cookieRefreshToken,
+      });
       if (user) {
         user.refreshToken = undefined;
+        await user.save();
       }
     }
 
     res.clearCookie("refreshToken", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "none",
+      ...getRefreshCookieOptions(),
     });
 
     res.status(204).send();

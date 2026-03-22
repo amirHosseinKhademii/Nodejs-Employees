@@ -12,10 +12,11 @@ When working on this repo (servers, APIs, Node scripts, or TypeScript backend co
 | Express server | `.agents/skills/nodejs-express-server/SKILL.md` | Express apps, REST APIs, middleware, auth, DB, env config |
 | Best practices | `.agents/skills/nodejs-best-practices/SKILL.md` | Framework/runtime choices, async, validation, security, architecture |
 | Backend patterns | `.agents/skills/nodejs-backend-patterns/SKILL.md` | Express/Fastify structure, middleware patterns, errors, layered design |
+| Mongoose & MongoDB | `.agents/skills/mongoose-mongodb/SKILL.md` | Mongo connection setup, schema/model design, CRUD, indexes, population, query optimization |
 
 **Workflow**
 
-1. Open the skill that matches the task (or all three for larger changes).
+1. Open the skill that matches the task (or all relevant skills for larger changes).
 2. Prefer patterns and checklists from those files over generic defaults.
 3. If a skill references `references/` under its folder, use those for detail when needed.
 

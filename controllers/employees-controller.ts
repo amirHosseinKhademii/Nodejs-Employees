@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { employees } from "../model/employees";
-import { v4 as uuidv4 } from "uuid";
+import { EmployeeModel } from "../model/Employee";
+import { isValidObjectId } from "mongoose";
 
 interface EmployeeBody {
   id?: string;
@@ -10,6 +10,11 @@ interface EmployeeBody {
 
 const isValidEmail = (email: string): boolean => /\S+@\S+\.\S+/.test(email);
 
+const parseEmployeeBody = (req: Request): EmployeeBody =>
+  typeof req.body === "object" && req.body !== null
+    ? (req.body as EmployeeBody)
+    : {};
+
 const getEmployeeId = (req: Request, body: EmployeeBody): string =>
   typeof req.params.id === "string" && req.params.id.trim()
     ? req.params.id.trim()
@@ -17,13 +22,22 @@ const getEmployeeId = (req: Request, body: EmployeeBody): string =>
       ? body.id.trim()
       : "";
 
-export const getEmployees = (_req: Request, res: Response): void => {
-  res.status(200).json(employees);
+export const getEmployees = async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const employees = await EmployeeModel.find().lean();
+    res.status(200).json(employees);
+  } catch (error) {
+    console.error("Failed to get employees", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
 };
 
-export const createEmployee = (req: Request, res: Response): void => {
+export const createEmployee = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   try {
-    const { name, email } = req.body as EmployeeBody;
+    const { name, email } = parseEmployeeBody(req);
     const normalizedName = typeof name === "string" ? name.trim() : "";
     const normalizedEmail =
       typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -38,21 +52,16 @@ export const createEmployee = (req: Request, res: Response): void => {
       return;
     }
 
-    if (
-      employees.some(
-        (employee) => employee.email.toLowerCase() === normalizedEmail,
-      )
-    ) {
+    if (await EmployeeModel.findOne({ email: normalizedEmail })) {
       res.status(409).json({ message: "Email already exists" });
       return;
     }
 
-    const newEmployee = {
-      id: uuidv4(),
+    const newEmployee = await EmployeeModel.create({
       name: normalizedName,
       email: normalizedEmail,
-    };
-    employees.push(newEmployee);
+    });
+
     res.status(201).json(newEmployee);
   } catch (error) {
     console.error("Failed to create employee", error);
@@ -60,11 +69,15 @@ export const createEmployee = (req: Request, res: Response): void => {
   }
 };
 
-export const updateEmployee = (req: Request, res: Response): void => {
+export const updateEmployee = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   try {
-    const body = req.body as EmployeeBody;
+    const body = parseEmployeeBody(req);
     const id = getEmployeeId(req, body);
-    const normalizedName = typeof body.name === "string" ? body.name.trim() : "";
+    const normalizedName =
+      typeof body.name === "string" ? body.name.trim() : "";
     const normalizedEmail =
       typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
 
@@ -73,50 +86,72 @@ export const updateEmployee = (req: Request, res: Response): void => {
       return;
     }
 
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: "Invalid employee id" });
+      return;
+    }
+
     if (!isValidEmail(normalizedEmail)) {
       res.status(400).json({ message: "Invalid email format" });
       return;
     }
 
-    const employee = employees.find((item) => item.id === id);
+    const employee = await EmployeeModel.findById(id);
     if (!employee) {
       res.status(404).json({ message: "Employee not found" });
       return;
     }
 
-    const duplicateEmail = employees.find(
-      (item) => item.id !== id && item.email.toLowerCase() === normalizedEmail,
-    );
+    const duplicateEmail = await EmployeeModel.findOne({
+      _id: { $ne: id },
+      email: normalizedEmail,
+    });
     if (duplicateEmail) {
       res.status(409).json({ message: "Email already exists" });
       return;
     }
 
-    employee.name = normalizedName;
-    employee.email = normalizedEmail;
-    res.status(200).json(employee);
+    const updatedEmployee = await EmployeeModel.findByIdAndUpdate(
+      id,
+      { name: normalizedName, email: normalizedEmail },
+      { new: true, runValidators: true },
+    );
+
+    if (!updatedEmployee) {
+      res.status(404).json({ message: "Employee not found" });
+      return;
+    }
+
+    res.status(200).json(updatedEmployee);
   } catch (error) {
     console.error("Failed to update employee", error);
     res.status(500).json({ message: "Internal server error" });
   }
 };
 
-export const deleteEmployee = (req: Request, res: Response): void => {
+export const deleteEmployee = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   try {
-    const body = req.body as EmployeeBody;
+    const body = parseEmployeeBody(req);
     const id = getEmployeeId(req, body);
     if (!id) {
       res.status(400).json({ message: "Missing employee id" });
       return;
     }
 
-    const index = employees.findIndex((item) => item.id === id);
-    if (index === -1) {
+    if (!isValidObjectId(id)) {
+      res.status(400).json({ message: "Invalid employee id" });
+      return;
+    }
+
+    const deletedEmployee = await EmployeeModel.findByIdAndDelete(id);
+    if (!deletedEmployee) {
       res.status(404).json({ message: "Employee not found" });
       return;
     }
 
-    const [deletedEmployee] = employees.splice(index, 1);
     res.status(200).json(deletedEmployee);
   } catch (error) {
     console.error("Failed to delete employee", error);
@@ -124,19 +159,32 @@ export const deleteEmployee = (req: Request, res: Response): void => {
   }
 };
 
-export const getEmployeeById = (req: Request, res: Response): void => {
-  const { id } = req.params;
-  const normalizedId = typeof id === "string" ? id.trim() : "";
-  if (!normalizedId) {
-    res.status(400).json({ message: "Missing employee id" });
-    return;
-  }
+export const getEmployeeById = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const normalizedId = typeof id === "string" ? id.trim() : "";
+    if (!normalizedId) {
+      res.status(400).json({ message: "Missing employee id" });
+      return;
+    }
 
-  const employee = employees.find((item) => item.id === normalizedId);
-  if (!employee) {
-    res.status(404).json({ message: "Employee not found" });
-    return;
-  }
+    if (!isValidObjectId(normalizedId)) {
+      res.status(400).json({ message: "Invalid employee id" });
+      return;
+    }
 
-  res.status(200).json(employee);
+    const employee = await EmployeeModel.findById(normalizedId).lean();
+    if (!employee) {
+      res.status(404).json({ message: "Employee not found" });
+      return;
+    }
+
+    res.status(200).json(employee);
+  } catch (error) {
+    console.error("Failed to get employee by id", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
 };
